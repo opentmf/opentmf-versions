@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.49] - 2026-12-12
+
+### Fixed
+
+- The nine pom-packaged artifacts this BOM manages are now managed with `<type>pom</type>`:
+  `opentmf-errors`, `opentmf-v4-models`, `opentmf-v4-api`, `dnext-v4-models`, `opentmf-v4-utils`,
+  `opentmf-http-clients`, `opentmf-api-clients`, `tmf630-toolkit` and `opentmf-mockserver-parent`.
+  Maven manages a dependency by groupId, artifactId, type and classifier, so the typeless entries
+  managed only a `jar` that none of them publishes. A consumer that imports this BOM and declares
+  one of them as a dependency of type `pom` now gets its version; until now its build stopped
+  with "'dependencies.dependency.version' ... is missing". A `<parent>` reference is unaffected:
+  a parent's version never comes from a BOM.
+- The README's artifact table lists `opentmf-mockserver-parent`, the one of the nine it did not
+  name.
+
+### Changed
+
+- A declaration of one of these nine WITHOUT a type (that is, as a `jar`) no longer gets a version
+  from this BOM. Such a declaration could never build: none of the nine has a jar, so it failed at
+  dependency resolution. It now fails earlier, when Maven reads the POM, with the missing-version
+  error. No other entry changes.
+
 ## [2.1.48] - 2026-11-24
 
 Eight libraries move, cut together as one batch. One of them, `opentmf-http-clients` 3.0.0, is a
