@@ -387,6 +387,7 @@
         <groupId>org.opentmf.errors</groupId>
         <artifactId>opentmf-errors</artifactId>
         <version>${opentmf-errors.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.errors</groupId>
@@ -402,6 +403,7 @@
         <groupId>org.opentmf.mockserver</groupId>
         <artifactId>opentmf-mockserver-parent</artifactId>
         <version>${opentmf-mockserver.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.mockserver</groupId>
@@ -435,6 +437,7 @@
         <groupId>org.opentmf.query</groupId>
         <artifactId>tmf630-toolkit</artifactId>
         <version>${tmf630-toolkit.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.query</groupId>
@@ -488,6 +491,7 @@
         <groupId>org.opentmf.model</groupId>
         <artifactId>opentmf-v4-models</artifactId>
         <version>${opentmf-v4-models.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
@@ -921,6 +925,7 @@
         <groupId>org.opentmf.model</groupId>
         <artifactId>opentmf-v4-api</artifactId>
         <version>${opentmf-v4-api.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
@@ -1354,6 +1359,7 @@
         <groupId>org.opentmf.model</groupId>
         <artifactId>dnext-v4-models</artifactId>
         <version>${dnext-v4-models.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
@@ -1522,6 +1528,7 @@
         <groupId>org.opentmf.util</groupId>
         <artifactId>opentmf-v4-utils</artifactId>
         <version>${opentmf-v4-utils.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.util</groupId>
@@ -1545,6 +1552,7 @@
         <groupId>org.opentmf.client</groupId>
         <artifactId>opentmf-http-clients</artifactId>
         <version>${opentmf-http-clients.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.client</groupId>
@@ -1598,6 +1606,7 @@
         <groupId>org.opentmf.client</groupId>
         <artifactId>opentmf-api-clients</artifactId>
         <version>${opentmf-api-clients.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.client</groupId>
