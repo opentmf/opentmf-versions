@@ -27,6 +27,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dependency resolution. It now fails earlier, when Maven reads the POM, with the missing-version
   error. No other entry changes.
 
+### Updated
+
+- Updated `openid-rbac-security` to **3.4.0** (from 3.3.0). Access rules can demand scopes as well
+  as roles: `scope-claim` names the claim that carries a token's scopes, and
+  `secure-endpoints[].scopes` lists what a rule requires. `roles-match` and `scopes-match`
+  (`any`, the default, or `all`) say whether one entry of a list is enough. Everything is opt-in:
+  no property is required, no request is answered differently, and a caller's authorities stay the
+  same.
+  - Fixed, only for an application whose component scan reaches `org.opentmf.security.config`
+    and that sets `jwks.readiness: true`: on Spring Boot 4.2.x a pod without signing keys stayed
+    Ready, and on 4.0.x the readiness probe failed instead of answering `503`.
+  - Code that uses the `ResolvedIssuer` record directly: it has a ninth component, `scopeClaim`.
+    The previous constructor is kept; only a record deconstruction pattern has to change.
+
 ## [2.1.48] - 2026-11-24
 
 Eight libraries move, cut together as one batch. One of them, `opentmf-http-clients` 3.0.0, is a
