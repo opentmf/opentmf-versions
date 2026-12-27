@@ -44,6 +44,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     Ready, and on 4.0.x the readiness probe failed instead of answering `503`.
   - Code that uses the `ResolvedIssuer` record directly: it has a ninth component, `scopeClaim`.
     The previous constructor is kept; only a record deconstruction pattern has to change.
+- Updated `opentmf-mockserver` and `opentmf-mockserver-test-support` to **2.1.18** (from 2.1.17):
+  - **New opt-in, the PATCH guard:** a JSON Patch or Merge Patch on a stored entry whose named
+    field holds a configured value answers a configured status (`409` by default) and writes
+    nothing. A JSON file named in `PATCH_GUARD_CONFIG` configures it; without one nothing changes.
+  - jmustache 1.17 renders two kinds of response template that used to fail: a name with an empty
+    part (such as `{{..}}`) renders as empty, and a set-delimiter tag may contain extra spaces.
+  - Jackson 3.3.1, Netty 4.2.22, nimbus-jose-jwt 10.11.1 and ClassGraph 5.0.4;
+    `-test-support` is on Spring Framework 7.1.1. The image takes Ubuntu's fix for CVE-2026-150246.
 
 ## [2.1.48] - 2026-11-24
 
