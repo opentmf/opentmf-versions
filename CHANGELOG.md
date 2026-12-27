@@ -52,6 +52,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     part (such as `{{..}}`) renders as empty, and a set-delimiter tag may contain extra spaces.
   - Jackson 3.3.1, Netty 4.2.22, nimbus-jose-jwt 10.11.1 and ClassGraph 5.0.4;
     `-test-support` is on Spring Framework 7.1.1. The image takes Ubuntu's fix for CVE-2026-150246.
+- Updated `opentmf-http-clients` (10 modules) to **3.0.1** (from 3.0.0):
+  - **Fixed:** an application with only `opentmf-http-clients-starter-reactive` starts; in 2.5.1
+    and 3.0.0 it stopped with a `FileNotFoundException`.
+  - **Fixed:** with `opentmf-http-clients-starter`, an application whose clients are all `jdk` or
+    `apache` starts without a `WebClient.Builder` bean. A reactive client without one is still
+    refused, and the error now names the client and `spring-boot-starter-webclient`.
+  - **Fixed, only without a Spring Boot BOM:** `opentmf-http-clients-starter` declares `slf4j-api`
+    and `opentmf-http-clients-common` declares `jackson-databind`, so such an application no longer
+    resolves an old one through this library.
+  - Built with Spring Boot 4.2.1. An application that imports a Spring Boot BOM keeps the versions
+    of that BOM.
 
 ## [2.1.48] - 2026-11-24
 

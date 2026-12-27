@@ -82,7 +82,7 @@
     <opentmf-cadenzaflow.version>1.6.0</opentmf-cadenzaflow.version>
 
     <!-- OpenTMF HTTP Clients -->
-    <opentmf-http-clients.version>3.0.0</opentmf-http-clients.version>
+    <opentmf-http-clients.version>3.0.1</opentmf-http-clients.version>
 
     <!-- OpenTMF API Clients -->
     <opentmf-api-clients.version>3.1.0</opentmf-api-clients.version>
