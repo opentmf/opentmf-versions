@@ -330,6 +330,8 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- A pom-packaged artifact is managed twice: with type pom, the form that resolves, and
+           without a type, the form published up to 2.1.48, so that no declaration loses its version. -->
 
       <!-- ==================== Single-module libraries ==================== -->
 
@@ -391,6 +393,11 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.errors</groupId>
+        <artifactId>opentmf-errors</artifactId>
+        <version>${opentmf-errors.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.errors</groupId>
         <artifactId>opentmf-errors-core</artifactId>
         <version>${opentmf-errors.version}</version>
       </dependency>
@@ -404,6 +411,11 @@
         <artifactId>opentmf-mockserver-parent</artifactId>
         <version>${opentmf-mockserver.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.mockserver</groupId>
+        <artifactId>opentmf-mockserver-parent</artifactId>
+        <version>${opentmf-mockserver.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.mockserver</groupId>
@@ -438,6 +450,11 @@
         <artifactId>tmf630-toolkit</artifactId>
         <version>${tmf630-toolkit.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.query</groupId>
+        <artifactId>tmf630-toolkit</artifactId>
+        <version>${tmf630-toolkit.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.query</groupId>
@@ -492,6 +509,11 @@
         <artifactId>opentmf-v4-models</artifactId>
         <version>${opentmf-v4-models.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.model</groupId>
+        <artifactId>opentmf-v4-models</artifactId>
+        <version>${opentmf-v4-models.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
@@ -929,6 +951,11 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
+        <artifactId>opentmf-v4-api</artifactId>
+        <version>${opentmf-v4-api.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.model</groupId>
         <artifactId>opentmf-620-v4-api</artifactId>
         <version>${opentmf-620-v4-api.version}</version>
       </dependency>
@@ -1363,6 +1390,11 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
+        <artifactId>dnext-v4-models</artifactId>
+        <version>${dnext-v4-models.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.model</groupId>
         <artifactId>dnext-620-v4-model</artifactId>
         <version>${dnext-620-v4-model.version}</version>
       </dependency>
@@ -1532,6 +1564,11 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.util</groupId>
+        <artifactId>opentmf-v4-utils</artifactId>
+        <version>${opentmf-v4-utils.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.util</groupId>
         <artifactId>opentmf-622-v4-util</artifactId>
         <version>${opentmf-622-v4-util.version}</version>
       </dependency>
@@ -1553,6 +1590,11 @@
         <artifactId>opentmf-http-clients</artifactId>
         <version>${opentmf-http-clients.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.client</groupId>
+        <artifactId>opentmf-http-clients</artifactId>
+        <version>${opentmf-http-clients.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.client</groupId>
@@ -1607,6 +1649,11 @@
         <artifactId>opentmf-api-clients</artifactId>
         <version>${opentmf-api-clients.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.client</groupId>
+        <artifactId>opentmf-api-clients</artifactId>
+        <version>${opentmf-api-clients.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.client</groupId>
