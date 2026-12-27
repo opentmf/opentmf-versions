@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.1.49] - 2026-12-12
 
+Every managed version that differs from 2.1.48; all others are the same.
+
+| Library | From → To | What you notice |
+|---|---|---|
+| `openid-rbac-security` | 3.3.0 → **3.4.0** | Access rules can demand scopes; opt-in. |
+| `opentmf-http-clients` (10 modules) | 3.0.0 → **3.0.1** | Startup fixes. No configuration change. |
+| `opentmf-api-clients` (5 modules) | 3.1.0 → **3.2.0** | Each endpoint gets only the client that matches its http-client's `client-type`. `TmfRequestContext.Builder` copies the maps it is given. |
+| `opentmf-mockserver` (3 modules) | 2.1.17 → **2.1.18** | A new opt-in PATCH guard. |
+
 ### Fixed
 
 - The nine pom-packaged artifacts this BOM manages are now also managed with `<type>pom</type>`:
