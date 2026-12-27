@@ -85,7 +85,7 @@
     <opentmf-http-clients.version>3.0.1</opentmf-http-clients.version>
 
     <!-- OpenTMF API Clients -->
-    <opentmf-api-clients.version>3.1.0</opentmf-api-clients.version>
+    <opentmf-api-clients.version>3.2.0</opentmf-api-clients.version>
     <opentmf-api-clients-common.version>${opentmf-api-clients.version}</opentmf-api-clients-common.version>
     <opentmf-api-clients-reactive.version>${opentmf-api-clients.version}</opentmf-api-clients-reactive.version>
     <opentmf-api-clients-rest.version>${opentmf-api-clients.version}</opentmf-api-clients-rest.version>

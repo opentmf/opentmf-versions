@@ -63,6 +63,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     resolves an old one through this library.
   - Built with Spring Boot 4.2.1. An application that imports a Spring Boot BOM keeps the versions
     of that BOM.
+- Updated `opentmf-api-clients` (5 modules) to **3.2.0** (from 3.1.0). It is built on
+  http-clients 3.0.1; an application on this BOM's 2.1.48 already runs http-clients 3.0. See the
+  [migration guide](https://github.com/opentmf/opentmf-api-clients/blob/opentmf-api-clients-3.2.0/MIGRATION.md#upgrading-from-310).
+  - **Only the client that matches the http-client's `client-type` is registered**, for generic and
+    hub clients alike. This removes a bean only for an application that supplied the other kind's
+    `<client-ref>RestClient` or `<client-ref>WebClient` bean, with a token service of both kinds,
+    itself.
+  - **`TmfRequestContext.Builder` copies the maps it is given.** It used to write later headers and
+    parameters into the first map passed, or into the source context's own. Read added entries from
+    the context you built, and complete a map before you pass it.
+  - **Fixed:** applications that stopped at start now start: one with `-reactive` alone, one with
+    `-hub` and a single http-clients starter while the other kind's Spring client is on the
+    classpath, and one with both the synchronous and the reactive clients.
+  - **Fixed, only without a Spring Boot BOM:** `opentmf-api-clients-common` declares
+    `jackson-databind`, so such a build no longer resolves an old one through this library.
+  - `HeaderUtil.mergeFixedHeaders` returns an empty map instead of `null`. The two hub
+    auto-configuration classes have private constructors, so code that instantiates or extends one
+    no longer compiles.
+  - Built with Spring Boot 4.2.1.
 
 ## [2.1.48] - 2026-11-24
 
