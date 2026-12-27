@@ -1702,7 +1702,7 @@
             <configuration>
               <rules>
                 <requireMavenVersion>
-                  <version>3.6.3</version>
+                  <version>3.10.2</version>
                 </requireMavenVersion>
               </rules>
             </configuration>

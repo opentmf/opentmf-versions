@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from this BOM. Such a declaration could never build: none of the nine has a jar, so it failed at
   dependency resolution. It now fails earlier, when Maven reads the POM, with the missing-version
   error. No other entry changes.
+- Building this BOM itself needs Maven 3.10.2 or later (before: 3.6.3). A project that imports the
+  BOM can use any Maven version it used before: an import takes over the managed versions only,
+  no plugin and no build rule. Only a project that names this BOM as its `<parent>` inherits
+  the rule.
 
 ### Updated
 
