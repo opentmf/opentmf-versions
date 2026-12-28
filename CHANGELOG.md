@@ -5,16 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.49] - 2026-12-12
+## [2.1.49] - 2026-12-28
+
+Five libraries move, none of them by a major version. `opentmf-outbox-service` 1.13.0 is the one
+that asks something of its users: read its entry below before you take this BOM. Every pin with a
+newer release is current, except the one named hold.
 
 Every managed version that differs from 2.1.48; all others are the same.
 
 | Library | From → To | What you notice |
 |---|---|---|
+| `opentmf-outbox-service` | 1.12.0 → **1.13.0** | One schema changeset (`011`) and one new property in the ops OAS fragment. On by default: a receiver that hangs or fails slowly holds one `CONCURRENT` slot per pod, and a record too large for Kafka parks at its first attempt. Priority classes and counts by name are opt-in. |
 | `openid-rbac-security` | 3.3.0 → **3.4.0** | Access rules can demand scopes; opt-in. |
 | `opentmf-http-clients` (10 modules) | 3.0.0 → **3.0.1** | Startup fixes. No configuration change. |
 | `opentmf-api-clients` (5 modules) | 3.1.0 → **3.2.0** | Each endpoint gets only the client that matches its http-client's `client-type`. `TmfRequestContext.Builder` copies the maps it is given. |
 | `opentmf-mockserver` (3 modules) | 2.1.17 → **2.1.18** | A new opt-in PATCH guard. |
+
+**Held:** `opentmf-673-v4-model` stays at 4.0.0.11, for the reason given under 2.1.48: "4.0.1.5"
+is an older artifact with a higher number. The maintainer pins it by hand.
 
 ### Fixed
 
@@ -39,6 +47,33 @@ Every managed version that differs from 2.1.48; all others are the same.
 
 ### Updated
 
+- Updated `opentmf-outbox-service` to **1.13.0** (from 1.12.0). See "Upgrading to 1.13.0" in the
+  [README](https://github.com/opentmf/opentmf-outbox-service/blob/opentmf-outbox-service-1.13.0/README.md#upgrading-to-1130).
+  - **Schema:** changeset `011-outbox-priority` adds the nullable column `priority`. It waits 5 s at
+    most for the table's lock; behind a longer transaction the start fails and the next start tries
+    again. A deployment that runs the changelog out of band applies it first: a pod without the
+    column refuses to start. Regenerate a schema snapshot.
+  - **Roll at a low backlog:** as the column arrives, a pod of 1.12.0 may send a few rows twice, at
+    most one per pooled connection, with the same idempotency key.
+  - **Paste the ops OAS fragment again:** `OutboxRow` has the new optional, nullable property
+    `priority`, and every served row carries it.
+  - **On by default, the slow-receiver limit:** after three sends in a row to one receiver that each
+    failed only after more than 1 s, that receiver's rows hold one `CONCURRENT` slot of the pod
+    until its sends succeed again; the other receivers keep the slots.
+    `opentmf.outbox.concurrent.slow-receiver.after-failures=0` switches it off.
+  - **On by default, a record too large for Kafka** reaches its exhaustion outcome (parked, unless
+    the publisher says otherwise) at the first attempt, with its size in `last_error`. It used to be
+    retried through its whole budget.
+  - **Opt-in:** priority classes with reserved shares (`OutboxAppend.withPriority`,
+    `opentmf.outbox.priority.enabled`) and gauges of the waiting rows by name
+    (`opentmf.outbox.names`), each with a changelog file of its own to include. While an opt-in
+    index is missing the feature waits and a WARN names it; the start is not refused.
+  - **Fixed:** while a transport is paused, its rows without an ordering key no longer hide the
+    `CONCURRENT` rows behind them; changeset `010` no longer drops and rebuilds a valid index that
+    was built before the upgrade.
+  - `OutboxAppend` and `OutboxRowView` have one more record component, `priority`, and keep their
+    1.12.0 constructors; only a record deconstruction pattern has to change.
+  - Built with Spring Boot 4.2.1; Spring Boot 4.1 or later is still the requirement.
 - Updated `openid-rbac-security` to **3.4.0** (from 3.3.0). Access rules can demand scopes as well
   as roles: `scope-claim` names the claim that carries a token's scopes, and
   `secure-endpoints[].scopes` lists what a rule requires. `roles-match` and `scopes-match`
