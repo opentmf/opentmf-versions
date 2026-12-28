@@ -5,27 +5,124 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.49] - 2026-12-12
+## [2.1.49] - 2026-12-28
+
+Five libraries move, none of them by a major version. `opentmf-outbox-service` 1.13.0 is the one
+that asks something of its users: read its entry below before you take this BOM. Every pin with a
+newer release is current, except the one named hold.
+
+Every managed version that differs from 2.1.48; all others are the same.
+
+| Library | From → To | What you notice |
+|---|---|---|
+| `opentmf-outbox-service` | 1.12.0 → **1.13.0** | One schema changeset (`011`) and one new property in the ops OAS fragment. On by default: a receiver that hangs or fails slowly holds one `CONCURRENT` slot per pod, and a record too large for Kafka parks at its first attempt. Priority classes and counts by name are opt-in. |
+| `openid-rbac-security` | 3.3.0 → **3.4.0** | Access rules can demand scopes; opt-in. |
+| `opentmf-http-clients` (10 modules) | 3.0.0 → **3.0.1** | Startup fixes. No configuration change. |
+| `opentmf-api-clients` (5 modules) | 3.1.0 → **3.2.0** | Each endpoint gets only the client that matches its http-client's `client-type`. `TmfRequestContext.Builder` copies the maps it is given. |
+| `opentmf-mockserver` (3 modules) | 2.1.17 → **2.1.18** | A new opt-in PATCH guard. |
+
+**Held:** `opentmf-673-v4-model` stays at 4.0.0.11, for the reason given under 2.1.48: "4.0.1.5"
+is an older artifact with a higher number. The maintainer pins it by hand.
 
 ### Fixed
 
-- The nine pom-packaged artifacts this BOM manages are now managed with `<type>pom</type>`:
+- The nine pom-packaged artifacts this BOM manages are now also managed with `<type>pom</type>`:
   `opentmf-errors`, `opentmf-v4-models`, `opentmf-v4-api`, `dnext-v4-models`, `opentmf-v4-utils`,
   `opentmf-http-clients`, `opentmf-api-clients`, `tmf630-toolkit` and `opentmf-mockserver-parent`.
-  Maven manages a dependency by groupId, artifactId, type and classifier, so the typeless entries
-  managed only a `jar` that none of them publishes. A consumer that imports this BOM and declares
-  one of them as a dependency of type `pom` now gets its version; until now its build stopped
-  with "'dependencies.dependency.version' ... is missing". A `<parent>` reference is unaffected:
-  a parent's version never comes from a BOM.
+  Maven manages a dependency by groupId, artifactId, type and classifier, and the entries without
+  a type manage only a `jar`, which none of the nine publishes. A consumer that imports this BOM
+  and declares one of them as a dependency of type `pom` now gets its version; until now its build
+  stopped with "'dependencies.dependency.version' ... is missing". The entries without a type
+  stay, so no declaration loses its version. A `<parent>` reference is unaffected: a parent's
+  version never comes from a BOM.
 - The README's artifact table lists `opentmf-mockserver-parent`, the one of the nine it did not
   name.
 
 ### Changed
 
-- A declaration of one of these nine WITHOUT a type (that is, as a `jar`) no longer gets a version
-  from this BOM. Such a declaration could never build: none of the nine has a jar, so it failed at
-  dependency resolution. It now fails earlier, when Maven reads the POM, with the missing-version
-  error. No other entry changes.
+- Building this BOM itself needs Maven 3.10.2 or later (before: 3.6.3). A project that imports the
+  BOM can use any Maven version it used before: an import takes over the managed versions only,
+  no plugin and no build rule. Only a project that names this BOM as its `<parent>` inherits
+  the rule.
+
+### Updated
+
+- Updated `opentmf-outbox-service` to **1.13.0** (from 1.12.0). See "Upgrading to 1.13.0" in the
+  [README](https://github.com/opentmf/opentmf-outbox-service/blob/opentmf-outbox-service-1.13.0/README.md#upgrading-to-1130).
+  - **Schema:** changeset `011-outbox-priority` adds the nullable column `priority`. It waits 5 s at
+    most for the table's lock; behind a longer transaction the start fails and the next start tries
+    again. A deployment that runs the changelog out of band applies it first: a pod without the
+    column refuses to start. Regenerate a schema snapshot.
+  - **Roll at a low backlog:** as the column arrives, a pod of 1.12.0 may send a few rows twice, at
+    most one per pooled connection, with the same idempotency key.
+  - **Paste the ops OAS fragment again:** `OutboxRow` has the new optional, nullable property
+    `priority`, and every served row carries it.
+  - **On by default, the slow-receiver limit:** after three sends in a row to one receiver that each
+    failed only after more than 1 s, that receiver's rows hold one `CONCURRENT` slot of the pod
+    until its sends succeed again; the other receivers keep the slots.
+    `opentmf.outbox.concurrent.slow-receiver.after-failures=0` switches it off.
+  - **On by default, a record too large for Kafka** reaches its exhaustion outcome (parked, unless
+    the publisher says otherwise) at the first attempt, with its size in `last_error`. It used to be
+    retried through its whole budget.
+  - **Opt-in:** priority classes with reserved shares (`OutboxAppend.withPriority`,
+    `opentmf.outbox.priority.enabled`) and gauges of the waiting rows by name
+    (`opentmf.outbox.names`), each with a changelog file of its own to include. While an opt-in
+    index is missing the feature waits and a WARN names it; the start is not refused.
+  - **Fixed:** while a transport is paused, its rows without an ordering key no longer hide the
+    `CONCURRENT` rows behind them; changeset `010` no longer drops and rebuilds a valid index that
+    was built before the upgrade.
+  - `OutboxAppend` and `OutboxRowView` have one more record component, `priority`, and keep their
+    1.12.0 constructors; only a record deconstruction pattern has to change.
+  - Built with Spring Boot 4.2.1; Spring Boot 4.1 or later is still the requirement.
+- Updated `openid-rbac-security` to **3.4.0** (from 3.3.0). Access rules can demand scopes as well
+  as roles: `scope-claim` names the claim that carries a token's scopes, and
+  `secure-endpoints[].scopes` lists what a rule requires. `roles-match` and `scopes-match`
+  (`any`, the default, or `all`) say whether one entry of a list is enough. Everything is opt-in:
+  no property is required, no request is answered differently, and a caller's authorities stay the
+  same.
+  - Fixed, only for an application whose component scan reaches `org.opentmf.security.config`
+    and that sets `jwks.readiness: true`: on Spring Boot 4.2.x a pod without signing keys stayed
+    Ready, and on 4.0.x the readiness probe failed instead of answering `503`.
+  - Code that uses the `ResolvedIssuer` record directly: it has a ninth component, `scopeClaim`.
+    The previous constructor is kept; only a record deconstruction pattern has to change.
+- Updated `opentmf-mockserver` and `opentmf-mockserver-test-support` to **2.1.18** (from 2.1.17):
+  - **New opt-in, the PATCH guard:** a JSON Patch or Merge Patch on a stored entry whose named
+    field holds a configured value answers a configured status (`409` by default) and writes
+    nothing. A JSON file named in `PATCH_GUARD_CONFIG` configures it; without one nothing changes.
+  - jmustache 1.17 renders two kinds of response template that used to fail: a name with an empty
+    part (such as `{{..}}`) renders as empty, and a set-delimiter tag may contain extra spaces.
+  - Jackson 3.3.1, Netty 4.2.22, nimbus-jose-jwt 10.11.1 and ClassGraph 5.0.4;
+    `-test-support` is on Spring Framework 7.1.1. The image takes Ubuntu's fix for CVE-2026-150246.
+- Updated `opentmf-http-clients` (10 modules) to **3.0.1** (from 3.0.0):
+  - **Fixed:** an application with only `opentmf-http-clients-starter-reactive` starts; in 2.5.1
+    and 3.0.0 it stopped with a `FileNotFoundException`.
+  - **Fixed:** with `opentmf-http-clients-starter`, an application whose clients are all `jdk` or
+    `apache` starts without a `WebClient.Builder` bean. A reactive client without one is still
+    refused, and the error now names the client and `spring-boot-starter-webclient`.
+  - **Fixed, only without a Spring Boot BOM:** `opentmf-http-clients-starter` declares `slf4j-api`
+    and `opentmf-http-clients-common` declares `jackson-databind`, so such an application no longer
+    resolves an old one through this library.
+  - Built with Spring Boot 4.2.1. An application that imports a Spring Boot BOM keeps the versions
+    of that BOM.
+- Updated `opentmf-api-clients` (5 modules) to **3.2.0** (from 3.1.0). It is built on
+  http-clients 3.0.1; an application on this BOM's 2.1.48 already runs http-clients 3.0. See the
+  [migration guide](https://github.com/opentmf/opentmf-api-clients/blob/opentmf-api-clients-3.2.0/MIGRATION.md#upgrading-from-310).
+  - **Only the client that matches the http-client's `client-type` is registered**, for generic and
+    hub clients alike. This removes a bean only for an application that supplied the other kind's
+    `<client-ref>RestClient` or `<client-ref>WebClient` bean, with a token service of both kinds,
+    itself.
+  - **`TmfRequestContext.Builder` copies the maps it is given.** It used to write later headers and
+    parameters into the first map passed, or into the source context's own. Read added entries from
+    the context you built, and complete a map before you pass it.
+  - **Fixed:** applications that stopped at start now start: one with `-reactive` alone, one with
+    `-hub` and a single http-clients starter while the other kind's Spring client is on the
+    classpath, and one with both the synchronous and the reactive clients.
+  - **Fixed, only without a Spring Boot BOM:** `opentmf-api-clients-common` declares
+    `jackson-databind`, so such a build no longer resolves an old one through this library.
+  - `HeaderUtil.mergeFixedHeaders` returns an empty map instead of `null`. The two hub
+    auto-configuration classes have private constructors, so code that instantiates or extends one
+    no longer compiles.
+  - Built with Spring Boot 4.2.1.
 
 ## [2.1.48] - 2026-11-24
 

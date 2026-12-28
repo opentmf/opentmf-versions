@@ -59,33 +59,33 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <!-- Latest published BOM version (shown in README Usage). Bump manually as part of each release. -->
-    <opentmf-versions.version>2.1.48</opentmf-versions.version>
+    <opentmf-versions.version>2.1.49</opentmf-versions.version>
 
     <!-- Docker image, not a Maven dependency. Manually tracked for README display only. -->
     <http-endpoint-kicker.version>1.0.0</http-endpoint-kicker.version>
 
     <!-- Single-module libraries -->
     <opentmf-errors.version>1.0.0</opentmf-errors.version>
-    <openid-rbac-security.version>3.3.0</openid-rbac-security.version>
+    <openid-rbac-security.version>3.4.0</openid-rbac-security.version>
     <opentmf-commons.version>2.2.0</opentmf-commons.version>
     <opentmf-json-patch.version>1.1.0</opentmf-json-patch.version>
     <opentmf-db-lock-service.version>3.1.0</opentmf-db-lock-service.version>
-    <opentmf-outbox-service.version>1.12.0</opentmf-outbox-service.version>
+    <opentmf-outbox-service.version>1.13.0</opentmf-outbox-service.version>
     <auditor-aware-jpa.version>2.0.0</auditor-aware-jpa.version>
     <auditor-aware.version>3.0.0</auditor-aware.version>
     <camunda7-bpmn-sync-service.version>2.1.1</camunda7-bpmn-sync-service.version>
     <dnext-catalog-sync-service.version>2.0.4</dnext-catalog-sync-service.version>
     <camunda7-incident-logger.version>2.1.0</camunda7-incident-logger.version>
-    <opentmf-mockserver.version>2.1.17</opentmf-mockserver.version>
+    <opentmf-mockserver.version>2.1.18</opentmf-mockserver.version>
     <camunda7-test-framework.version>2.2.0</camunda7-test-framework.version>
     <opentmf-camunda7.version>24.0.6</opentmf-camunda7.version>
     <opentmf-cadenzaflow.version>1.6.0</opentmf-cadenzaflow.version>
 
     <!-- OpenTMF HTTP Clients -->
-    <opentmf-http-clients.version>3.0.0</opentmf-http-clients.version>
+    <opentmf-http-clients.version>3.0.1</opentmf-http-clients.version>
 
     <!-- OpenTMF API Clients -->
-    <opentmf-api-clients.version>3.1.0</opentmf-api-clients.version>
+    <opentmf-api-clients.version>3.2.0</opentmf-api-clients.version>
     <opentmf-api-clients-common.version>${opentmf-api-clients.version}</opentmf-api-clients-common.version>
     <opentmf-api-clients-reactive.version>${opentmf-api-clients.version}</opentmf-api-clients-reactive.version>
     <opentmf-api-clients-rest.version>${opentmf-api-clients.version}</opentmf-api-clients-rest.version>
@@ -320,7 +320,7 @@
     <json-path.version>3.0.0</json-path.version>
 
     <!-- Plugins related to release and deployment -->
-    <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+    <maven-enforcer-plugin.version>3.8.0</maven-enforcer-plugin.version>
     <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
     <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
     <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
@@ -330,6 +330,8 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- A pom-packaged artifact is managed twice: with type pom, the form that resolves, and
+           without a type, the form published up to 2.1.48, so that no declaration loses its version. -->
 
       <!-- ==================== Single-module libraries ==================== -->
 
@@ -391,6 +393,11 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.errors</groupId>
+        <artifactId>opentmf-errors</artifactId>
+        <version>${opentmf-errors.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.errors</groupId>
         <artifactId>opentmf-errors-core</artifactId>
         <version>${opentmf-errors.version}</version>
       </dependency>
@@ -404,6 +411,11 @@
         <artifactId>opentmf-mockserver-parent</artifactId>
         <version>${opentmf-mockserver.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.mockserver</groupId>
+        <artifactId>opentmf-mockserver-parent</artifactId>
+        <version>${opentmf-mockserver.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.mockserver</groupId>
@@ -438,6 +450,11 @@
         <artifactId>tmf630-toolkit</artifactId>
         <version>${tmf630-toolkit.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.query</groupId>
+        <artifactId>tmf630-toolkit</artifactId>
+        <version>${tmf630-toolkit.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.query</groupId>
@@ -492,6 +509,11 @@
         <artifactId>opentmf-v4-models</artifactId>
         <version>${opentmf-v4-models.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.model</groupId>
+        <artifactId>opentmf-v4-models</artifactId>
+        <version>${opentmf-v4-models.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
@@ -929,6 +951,11 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
+        <artifactId>opentmf-v4-api</artifactId>
+        <version>${opentmf-v4-api.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.model</groupId>
         <artifactId>opentmf-620-v4-api</artifactId>
         <version>${opentmf-620-v4-api.version}</version>
       </dependency>
@@ -1363,6 +1390,11 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.model</groupId>
+        <artifactId>dnext-v4-models</artifactId>
+        <version>${dnext-v4-models.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.model</groupId>
         <artifactId>dnext-620-v4-model</artifactId>
         <version>${dnext-620-v4-model.version}</version>
       </dependency>
@@ -1532,6 +1564,11 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.util</groupId>
+        <artifactId>opentmf-v4-utils</artifactId>
+        <version>${opentmf-v4-utils.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.util</groupId>
         <artifactId>opentmf-622-v4-util</artifactId>
         <version>${opentmf-622-v4-util.version}</version>
       </dependency>
@@ -1553,6 +1590,11 @@
         <artifactId>opentmf-http-clients</artifactId>
         <version>${opentmf-http-clients.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.client</groupId>
+        <artifactId>opentmf-http-clients</artifactId>
+        <version>${opentmf-http-clients.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.client</groupId>
@@ -1607,6 +1649,11 @@
         <artifactId>opentmf-api-clients</artifactId>
         <version>${opentmf-api-clients.version}</version>
         <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.client</groupId>
+        <artifactId>opentmf-api-clients</artifactId>
+        <version>${opentmf-api-clients.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opentmf.client</groupId>
@@ -1702,12 +1749,17 @@
             <configuration>
               <rules>
                 <requireMavenVersion>
-                  <version>3.6.3</version>
+                  <version>3.10.2</version>
                 </requireMavenVersion>
               </rules>
             </configuration>
           </execution>
         </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-deploy-plugin</artifactId>
+        <version>${maven-deploy-plugin.version}</version>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
