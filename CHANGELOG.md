@@ -5,6 +5,108 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.50] - 2026-12-29
+
+Six libraries move, none of them by a major version, and each of them brings meters. **Take the BOM,
+nothing else:** no schema change, no property that must be set, no OAS fragment to paste again. Five
+of the six add series to your metrics endpoint by themselves as soon as the application has a
+Micrometer `MeterRegistry`; the counter of `opentmf-errors` is off until you switch it on. Every pin
+with a newer release is current, except the one named hold.
+
+Every managed version that differs from 2.1.49; all others are the same.
+
+| Library | From → To | What you notice |
+|---|---|---|
+| `openid-rbac-security` | 3.4.0 → **3.5.0** | On by default: refused requests by reason and login service, accepted tokens by login service. A reactive application without the servlet API starts again. |
+| `opentmf-errors` (3 modules) | 1.0.0 → **1.1.0** | Off by default: a counter of the error answers by status and error code. |
+| `opentmf-http-clients` (10 modules) | 3.0.1 → **3.1.0** | On by default, for each client: retries, failed token fetches by cause, refused tokens, the wait for a pooled connection, the expiry of certificates. |
+| `opentmf-db-lock-service` | 3.1.0 → **3.2.0** | On by default, from the first lock on: hold time, wait, refusals and expiry by lock type. |
+| `tmf630-toolkit` (10 modules) | 3.6.0 → **3.7.0** | On by default, from the first such list on: the time of the total-count query, and JSONB sorts without a declared column. |
+| `opentmf-outbox-service` | 1.13.0 → **1.14.0** | On by default: failed attempts, the wait of a row and the send slots. A cancel or an unpark refuses in one case more. Parked rows by receiver are opt-in. |
+
+**Held:** `opentmf-673-v4-model` stays at 4.0.0.11, for the reason given under 2.1.48: "4.0.1.5"
+is an older artifact with a higher number. The maintainer pins it by hand.
+
+A dashboard, an alert or a test that takes in every meter by a prefix, `opentmf_outbox_.*` for
+example, sees the new ones as well. Every label value comes from the code or from your
+configuration, never from a request, a token or a stored row.
+`management.metrics.enable.<meter name>: false`, Spring Boot's own property, switches any of them
+off.
+
+### Updated
+
+- Updated `openid-rbac-security` to **3.5.0** (from 3.4.0). No request is answered differently, and
+  the meters of 3.3.0 keep their names and labels.
+  - **On by default:** `opentmf.security.requests.refused`, a counter by `reason` (13 fixed values)
+    and `issuer`, of every request answered `401`, `403` or, for want of signing keys, `503`; and
+    `opentmf.security.tokens.accepted`, a counter by `issuer`. `issuer` is the login service's name
+    in your configuration, or `other`. All series are there at 0 from the start: 18 refusal series
+    with one login service, 29 with two, 40 with three.
+  - An entry point set through a Spring Security `Customizer` keeps answering, but some of its
+    refusals are not counted; declare it as a bean to have everything counted. See "What the
+    counters cannot tell apart" in the README.
+  - Fixed: a reactive application without the servlet API on its class path failed at startup with
+    `NoClassDefFoundError: jakarta/servlet/Filter` (since 3.1.0).
+- Updated `opentmf-errors` to **1.1.0** (from 1.0.0).
+  - **Opt-in:** `opentmf.errors.metrics.enabled=true` counts the error answers of a Spring MVC
+    service in `opentmf.errors.answers`, by the `status` that was sent and the `code` in the body.
+    The first 80 different pairs of status and code keep their code
+    (`opentmf.errors.metrics.max-codes`), later ones count as `other`. A reactive service, a filter
+    or a body type of your own calls `ErrorAnswerMeter.count(status, code)`.
+  - Nothing set: no bean, no meter. The new dependencies are optional and are not passed on.
+- Updated `opentmf-http-clients` (10 modules) to **3.1.0** (from 3.0.1). The meters of 3.0.1 keep
+  their names, labels and meaning.
+  - **On by default, for every client the library builds:** `opentmf.client.retries` (by `call` and
+    `cause`); for a client with bearer authentication `opentmf.client.token.fetch.failures` (by
+    `cause`), `opentmf.client.token.refused` and, with a memory set,
+    `opentmf.client.token.suppressed`; for an `apache` client the timer `opentmf.client.pool.wait`;
+    for a client with a certificate store `opentmf.client.certificate.expiry`. All carry the label
+    `client`.
+  - The wait timer wraps an `apache` client's connection manager. The new property
+    `pool-wait-metrics-enabled: false` (per client, default `true`) removes both.
+  - A retry loop of your own calls `HttpClientUtil.reportRetry(failure)` before its next attempt to
+    have the retry counted. `TokenFetchListener` has four more methods, all with an empty default.
+  - Fixed: a token request made at the moment a failed token fetch ends got that failure again and
+    never reached the token endpoint. A `TokenFetchListener` that throws no longer fails the token
+    call, and a registry that refuses a meter no longer stops a client from being built.
+- Updated `opentmf-db-lock-service` to **3.2.0** (from 3.1.0). No statement is added to the lock
+  protocol, and there is no schema change.
+  - **On by default,** by the lock's type: `opentmf.db.lock.held` (timer, by `outcome`),
+    `opentmf.db.lock.held.age`, `opentmf.db.lock.wait` (timer), `opentmf.db.lock.refused` (by
+    `reason`) and `opentmf.db.lock.expired` (by `cleared_by`). At most 75 series for an instance,
+    none for one that takes no lock.
+  - A refusal alone is normal with two instances: the second one is refused while the first works.
+    The README has the alert expression for a lock that nobody gets.
+- Updated `tmf630-toolkit` (10 modules) to **3.7.0** (from 3.6.0). The statements sent to the
+  database are the same.
+  - **On by default:** the timer `opentmf.tmf630.total.count.query`, by `entity` and `outcome`, for
+    the lists whose count the toolkit runs itself (the correlated-sort executors, the JSONB filter
+    executor, the child lists), and the counter `opentmf.tmf630.jsonb.undeclared.sorts`, by
+    `entity`. A list read with `repository.findAll(predicate, pageable)` is not covered: Spring Data
+    runs that count.
+  - New: a `Tmf630ListQueryListener` bean receives the same events.
+  - The toolkit's parent imports Spring Boot 4.2.1. A consumer without its own Spring Boot
+    management gets Spring Framework 7.1.1 with it; a service on `spring-boot-starter-parent` or an
+    imported `spring-boot-dependencies` keeps its own.
+- Updated `opentmf-outbox-service` to **1.14.0** (from 1.13.0). No changeset, no column, no index;
+  the ops OAS fragment is the one of 1.13.0, and pods of both versions work on one table. See
+  "Upgrading to 1.14.0" in the README.
+  - **On by default,** 14 series a pod, counted without a database read: `opentmf.outbox.failed` (by
+    `lane` and `outcome`), `opentmf.outbox.wait` (timer, by `lane`) and
+    `opentmf.outbox.send-slots.busy` / `.max`. A service with `opentmf.outbox.names` also gets
+    `opentmf.outbox.name.lane.*`, eight series for each name.
+  - **Behaviour:** a cancel or an unpark reads the row again under its lock. It now refuses, as
+    documented, when the row was relayed, claimed or cancelled since the caller's own transaction
+    had read it; since 1.1.0 it acted on the old picture of the row.
+  - **Opt-in:** `opentmf.outbox.receivers` names your receivers and counts the parked rows by
+    `receiver` and `cause` (`opentmf.outbox.receiver.parked`). A service that keeps a list of the
+    library's loggers then adds `org.opentmf.outbox.internal.OutboxReceiverMetrics`.
+  - New, in Java only: `OutboxMaintenanceService.cancelParked(id, parkedOn)` cancels a row only
+    while it is parked since exactly that instant, and otherwise throws
+    `OutboxRowNotParkedException`.
+  - Fixed: `opentmf.outbox.priority.wait` counted unparked rows with the time they were parked; a
+    row whose booking hook threw the same exception object twice was never booked.
+
 ## [2.1.49] - 2026-12-28
 
 Five libraries move, none of them by a major version. `opentmf-outbox-service` 1.13.0 is the one
