@@ -1621,6 +1621,8 @@
         <artifactId>opentmf-http-clients-autoconfigure</artifactId>
         <version>${opentmf-http-clients.version}</version>
       </dependency>
+      <!-- These two are jars. They are managed with type pom as well, because opentmf-api-clients
+           names them that way. -->
       <dependency>
         <groupId>org.opentmf.client</groupId>
         <artifactId>opentmf-http-clients-starter-rest</artifactId>
@@ -1628,8 +1630,20 @@
       </dependency>
       <dependency>
         <groupId>org.opentmf.client</groupId>
+        <artifactId>opentmf-http-clients-starter-rest</artifactId>
+        <version>${opentmf-http-clients.version}</version>
+        <type>pom</type>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.client</groupId>
         <artifactId>opentmf-http-clients-starter-reactive</artifactId>
         <version>${opentmf-http-clients.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.opentmf.client</groupId>
+        <artifactId>opentmf-http-clients-starter-reactive</artifactId>
+        <version>${opentmf-http-clients.version}</version>
+        <type>pom</type>
       </dependency>
       <dependency>
         <groupId>org.opentmf.client</groupId>

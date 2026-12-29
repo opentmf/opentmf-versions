@@ -33,6 +33,14 @@ configuration, never from a request, a token or a stored row.
 `management.metrics.enable.<meter name>: false`, Spring Boot's own property, switches any of them
 off.
 
+### Fixed
+
+- The BOM now also manages `opentmf-http-clients-starter-rest` and
+  `opentmf-http-clients-starter-reactive` with `<type>pom</type>`. `opentmf-api-clients` names them
+  that way, so a consumer of the API clients kept the starter's pom at the version that library was
+  built with, beside the managed jars. No jar changes, and a build that declares one of the two with
+  type `pom` and no version, which used to stop, now gets a version.
+
 ### Updated
 
 - Updated `openid-rbac-security` to **3.5.0** (from 3.4.0). No request is answered differently, and
