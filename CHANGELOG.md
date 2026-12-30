@@ -5,13 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.50] - 2026-12-29
+## [2.1.50] - 2026-12-30
 
-Six libraries move, none of them by a major version, and each of them brings meters. **Take the BOM,
-nothing else:** no schema change, no property that must be set, no OAS fragment to paste again. Five
-of the six add series to your metrics endpoint by themselves as soon as the application has a
-Micrometer `MeterRegistry`; the counter of `opentmf-errors` is off until you switch it on. Every pin
-with a newer release is current, except the one named hold.
+Six libraries move, none of them by a major version, and each of them brings meters. **Take the
+BOM, nothing else:** no schema change, no property that must be set, no OAS fragment that has to be
+pasted again (in the one of `opentmf-errors` only descriptions changed). Five of the six add series
+to your metrics endpoint by themselves as soon as the application has a Micrometer `MeterRegistry`;
+the counter of `opentmf-errors` is off until you switch it on. Every pin with a newer release is
+current, except the one named hold.
 
 Every managed version that differs from 2.1.49; all others are the same.
 
@@ -62,6 +63,10 @@ off.
     (`opentmf.errors.metrics.max-codes`), later ones count as `other`. A reactive service, a filter
     or a body type of your own calls `ErrorAnswerMeter.count(status, code)`.
   - Nothing set: no bean, no meter. The new dependencies are optional and are not passed on.
+  - Fixed: the OAS fragment, the Javadoc and the README described every code as `NNN.NNN-VV`. The
+    last part is optional and has one to three digits. No code and no schema changed, only the
+    descriptions in `opentmf-errors-oas31.yaml`: a copy in your own OAS stays valid, but a test that
+    compares it with the library's file word by word fails until you paste it again.
 - Updated `opentmf-http-clients` (10 modules) to **3.1.0** (from 3.0.1). The meters of 3.0.1 keep
   their names, labels and meaning.
   - **On by default, for every client the library builds:** `opentmf.client.retries` (by `call` and
